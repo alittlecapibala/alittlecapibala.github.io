@@ -28,7 +28,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let user=null,agents=[],tasks=[],editingAgent=null,channelKeys={},savedChannels=new Map();
 const defaults=[
 {id:"deepseek",name:"DeepSeek",kind:"openai",baseUrl:"https://api.deepseek.com/v1",model:"deepseek-chat"},
-{id:"gemini",name:"Gemini",kind:"gemini",baseUrl:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-2.5-flash"},
+{id:"gemini",name:"Gemini",kind:"gemini",baseUrl:"https://generativelanguage.googleapis.com/v1beta",model:"gemini-3.5-flash-lite"},
 {id:"openai",name:"OpenAI",kind:"openai",baseUrl:"https://api.openai.com/v1",model:"gpt-4o-mini"}
 ];
 let channels=loadChannels();
