@@ -1,10 +1,18 @@
 {
-  "name":"Agent HQ · AI 员工总部",
-  "short_name":"Agent HQ",
-  "start_url":"./index.html",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#f7f3e9",
-  "theme_color":"#f7f3e9",
-  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "Agent HQ · AI 员工总部",
+  "short_name": "Agent HQ",
+  "description": "AI员工协作与任务工作台",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
