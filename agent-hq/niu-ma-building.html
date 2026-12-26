@@ -97,7 +97,7 @@ button.primary{color:white;background:linear-gradient(110deg,#438fa6,#718bc9);bo
 <div id="bootdiag" role="alert"></div>
 <script>
 (()=>{
- const show=(label,detail)=>{const el=document.getElementById("bootdiag");if(!el)return;el.textContent=label+(detail?"： "+detail:"");el.classList.add("show");};
+ const show=(label,detail)=>{const el=document.getElementById("bootdiag");if(!el)return;if(!label){el.classList.remove("show");el.textContent="";return;}el.textContent=label+(detail?"： "+detail:"");el.classList.add("show");};
  window.addEventListener("error",e=>{if(e.message||e.filename)show("3D 页面启动错误",e.message||e.filename);},true);
  window.addEventListener("unhandledrejection",e=>{const r=e.reason;show("页面模块加载失败",r&&(r.message||String(r))||"未知错误");});
  window.__towerBoot=show;
