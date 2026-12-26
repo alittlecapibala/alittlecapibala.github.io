@@ -86,8 +86,8 @@ button.primary{color:white;background:linear-gradient(110deg,#438fa6,#718bc9);bo
    const data=await response.json();
    if(!response.ok)throw new Error(data.msg||data.message||data.error_description||"登录失败，请检查邮箱和密码。");
    localStorage.setItem("sb-gwvumzgcdnfeaygbuasv-auth-token",JSON.stringify(data));
-   msg.textContent="登录成功，正在打开控制台…";
-   location.href="./hq-v6.html";
+   msg.textContent="登录成功，正在进入 3D 大厦…";
+   location.reload();
   }catch(err){msg.textContent=err.message||"网络连接失败，请稍后重试。";btn.disabled=false;}
  },true);
 })();
