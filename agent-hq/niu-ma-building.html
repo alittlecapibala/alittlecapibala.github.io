@@ -367,7 +367,22 @@ const core=box(tower,0,7.4,0,3.2,15,3.2,M.dark);for(let f=0;f<3;f++){let y=2.8+f
 box(tower,0,15.9,0,9,.35,7,M.base);box(tower,0,16.12,0,9.2,.08,7.2,M.edge);box(tower,0,17,0,5,1.6,4,M.dark);box(tower,0,17.05,0,4.2,1.25,3.3,M.glass);
 const mast=mesh(tower,new THREE.CylinderGeometry(.045,.12,4,10),M.edge,0,19.8,0);const halo=mesh(tower,new THREE.TorusGeometry(2.5,.045,8,80),M.edge,0,17.7,0);halo.rotation.x=Math.PI/2;
 for(let i=0;i<4;i++){let a=i*Math.PI/2;const p=mesh(tower,new THREE.BoxGeometry(.14,1.2,.14),M.gold,Math.cos(a)*5,16.8,Math.sin(a)*4);p.rotation.y=-a}
-const sign=box(tower,0,14.6,-7.08,6.5,1.1,.15,M.dark);const signGlow=box(tower,0,14.6,-7.18,5.9,.06,.05,M.edge);
+// Rooftop identity sign: large, legible Chinese lettering visible from the overview camera
+const sign=box(tower,0,17.55,-7.22,10.8,2.05,.32,mat(0x35434a,.42,.32));
+const signTrim=box(tower,0,18.62,-7.22,10.95,.075,.36,mat(0xb99a70,.62,.26));
+const signFace=new THREE.Mesh(new THREE.PlaneGeometry(10.35,1.72),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide}));
+const signCanvas=document.createElement("canvas");signCanvas.width=2048;signCanvas.height=360;
+const signCtx=signCanvas.getContext("2d");
+signCtx.clearRect(0,0,2048,360);
+signCtx.shadowColor="#fff0c8";signCtx.shadowBlur=28;
+signCtx.fillStyle="#fff4d8";signCtx.textAlign="center";signCtx.textBaseline="middle";
+signCtx.font="900 220px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+signCtx.fillText("牛马大厦",1024,180);
+const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;signTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+signFace.material.map=signTexture;signFace.material.needsUpdate=true;signFace.position.set(0,17.55,-7.405);signFace.rotation.y=Math.PI;tower.add(signFace);
+const signGlow=box(tower,0,16.48,-7.42,8.6,.045,.04,mat(0xe8c98e,.12,.28,1.1));
+const signLights=[];
+for(const sx of [-4.7,4.7]){const lamp=mesh(tower,new THREE.SphereGeometry(.095,12,10),mat(0xffedc8,.08,.22,1.4),sx,18.45,-7.45);signLights.push(lamp);}
 const baseRing=mesh(scene,new THREE.TorusGeometry(12,.08,8,100),M.edge,0,-.38,0);baseRing.rotation.x=Math.PI/2;tower.position.set(13,0,-13);baseRing.position.set(13,-.38,-13);
 for(let i=0;i<32;i++){let a=i/32*Math.PI*2;const p=mesh(scene,new THREE.BoxGeometry(.16,.12,1.3),i%4===0?M.gold:M.edge,13+Math.cos(a)*13,-.35,-13+Math.sin(a)*13);p.rotation.y=-a}
 const avatarGroup=new THREE.Group();tower.add(avatarGroup);let avatarMeshes=new Map();
