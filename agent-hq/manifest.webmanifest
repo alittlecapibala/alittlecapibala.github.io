@@ -1,8 +1,8 @@
 {
-  "name": "Agent HQ · AI 员工总部",
-  "short_name": "Agent HQ",
-  "description": "AI员工协作与任务工作台",
-  "start_url": "./hq-v6.html",
+  "name": "Agent HQ · 牛马大厦",
+  "short_name": "牛马大厦",
+  "description": "3D 城市、AI 员工管理、技能中心与任务记录",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
