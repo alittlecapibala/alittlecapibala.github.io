@@ -171,8 +171,17 @@ iconicTower(-65,-2,21,4.8,4.8,"spire",0xa6d9e9);
 iconicTower(65,-2,27,5.2,5.2,"taipei",0x79c5e8);
 // Living city: lightweight pedestrian NPCs and autonomous shuttle traffic
 const npcGroup=new THREE.Group();scene.add(npcGroup);
-const npcBodyMat=mat(0x3d8ca4,.25,.42,.18),npcHeadMat=mat(0xf0c8a4,.08,.65),npcBagMat=mat(0x263d58,.55,.35),npcData=[];
-for(let i=0;i<34;i++){const g=new THREE.Group();mesh(g,new THREE.CapsuleGeometry(.16,.43,3,7),i%4===0?M.gold:npcBodyMat,0,.58,0);mesh(g,new THREE.SphereGeometry(.13,8,7),npcHeadMat,0,1.02,0);if(i%3===0)mesh(g,new THREE.BoxGeometry(.12,.24,.12),npcBagMat,.19,.65,-.03);const a=i/34*Math.PI*2,r=15+(i%5)*5;g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);npcGroup.add(g);npcData.push({g,a,r,speed:.00012+(i%5)*.000025,phase:i});}
+const npcBodyMats=[mat(0x3d8ca4,.25,.42,.18),mat(0x8a6eb8,.25,.42,.18),mat(0x4d987c,.25,.42,.18),mat(0xc17b55,.25,.42,.18),mat(0x526b9a,.25,.42,.18),M.gold],npcHeadMat=mat(0xf0c8a4,.08,.65),npcBagMat=mat(0x263d58,.55,.35),npcData=[];
+for(let i=0;i<88;i++){
+ const g=new THREE.Group(),idle=i>=70,bodyMat=npcBodyMats[i%npcBodyMats.length],scale=.78+(i%5)*.09;
+ const body=mesh(g,new THREE.CapsuleGeometry(.16*scale,.43*scale,3,7),bodyMat,0,.58*scale,0);
+ mesh(g,new THREE.SphereGeometry(.13*scale,8,7),npcHeadMat,0,1.02*scale,0);
+ if(i%3===0)mesh(g,new THREE.BoxGeometry(.12,.24,.12),npcBagMat,.19,.65,-.03);
+ if(i%11===0){const cap=mesh(g,new THREE.SphereGeometry(.14*scale,8,5,0,Math.PI*2,0,Math.PI*.48),M.gold,0,1.12*scale,0);}
+ const a=(i%70)/70*Math.PI*2,r=idle?7+(i%4)*1.25:18+(i%7)*4.2,cx=13,cz=-13;
+ g.position.set(cx+Math.cos(a)*r,0,cz+Math.sin(a)*r);npcGroup.add(g);
+ npcData.push({g,a,r,speed:idle?0:.00013+(i%6)*.000035,phase:i,idle,cx,cz});
+}
 const traffic=new THREE.Group();scene.add(traffic);const carData=[];
 for(let i=0;i<10;i++){const car=new THREE.Group();box(car,0,.42,0,1.5,.48,.78,i%3===0?M.gold:M.edge);box(car,0,.75,-.02,.82,.3,.62,M.glass);const lamps=mat(0xe7fbff,.1,.2,1.4);box(car,-.58,.43,.405,.18,.12,.04,lamps);box(car,.58,.43,.405,.18,.12,.04,lamps);traffic.add(car);carData.push({car,phase:i/10*Math.PI*2,speed:.00022+(i%3)*.00005});}
 
@@ -196,6 +205,6 @@ $("explode").onclick=()=>{exploded=!exploded;floorGroups.forEach((g,i)=>{g.posit
 $("orbit").onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=.45;$("orbit").classList.toggle("active",controls.autoRotate);toast(controls.autoRotate?"自动巡航已开启":"自由视角已开启")};
 $("lights").onclick=()=>{night=!night;scene.background.set(night?0x07101e:0x182e49);scene.fog.color.set(night?0x07101e:0x182e49);key.intensity=night?3.2:4.8;cyanLight.intensity=night?35:15;violetLight.intensity=night?28:12;toast(night?"夜景灯光模式":"日间照明模式")};
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(canvas);resize();
-function animate(t){requestAnimationFrame(animate);controls.update();npcData.forEach(n=>{n.a+=n.speed*16;n.g.position.set(Math.cos(n.a)*n.r,0,Math.sin(n.a)*n.r);n.g.rotation.y=-n.a+Math.PI/2;n.g.children[0].rotation.x=Math.sin(t*.004+n.phase)*.08;});carData.forEach(c=>{const a=t*c.speed+c.phase;c.car.position.set(Math.cos(a)*42,0,Math.sin(a)*42);c.car.rotation.y=-a+Math.PI/2;});avatarGroup.children.forEach((g,i)=>{const bob=Math.sin(t*.0018+g.userData.bobOffset)*.045;g.position.y=2.8+(i%3)*4.3+bob;g.rotation.y=Math.sin(t*.0008+i)*.08;if(g.userData.arms){g.userData.arms[0].rotation.z=-.18+Math.sin(t*.002+i)*.12;g.userData.arms[1].rotation.z=.18-Math.sin(t*.002+i)*.12;}if(g.userData.ring)g.userData.ring.rotation.z=t*.0007+i;});halo.rotation.z=t*.00035;crownRing2.rotation.z=-t*.00022;hologram.rotation.y=t*.00012;stars.rotation.y=t*.000008;dust.rotation.y=-t*.000025;signGlow.material.emissiveIntensity=1.2+Math.sin(t*.003)*.5;renderer.render(scene,camera)}animate(0);
+function animate(t){requestAnimationFrame(animate);controls.update();npcData.forEach(n=>{if(!n.idle){n.a+=n.speed*16;n.g.position.set(n.cx+Math.cos(n.a)*n.r,0,n.cz+Math.sin(n.a)*n.r);n.g.rotation.y=-n.a+Math.PI/2;}else{n.g.rotation.y=Math.sin(t*.0008+n.phase)*.65;n.g.position.y=.025+Math.abs(Math.sin(t*.002+n.phase))*.035;}n.g.children[0].rotation.x=n.idle?0:Math.sin(t*.004+n.phase)*.08;});carData.forEach(c=>{const a=t*c.speed+c.phase;c.car.position.set(Math.cos(a)*42,0,Math.sin(a)*42);c.car.rotation.y=-a+Math.PI/2;});avatarGroup.children.forEach((g,i)=>{const bob=Math.sin(t*.0018+g.userData.bobOffset)*.045;g.position.y=2.8+(i%3)*4.3+bob;g.rotation.y=Math.sin(t*.0008+i)*.08;if(g.userData.arms){g.userData.arms[0].rotation.z=-.18+Math.sin(t*.002+i)*.12;g.userData.arms[1].rotation.z=.18-Math.sin(t*.002+i)*.12;}if(g.userData.ring)g.userData.ring.rotation.z=t*.0007+i;});halo.rotation.z=t*.00035;crownRing2.rotation.z=-t*.00022;hologram.rotation.y=t*.00012;stars.rotation.y=t*.000008;dust.rotation.y=-t*.000025;signGlow.material.emissiveIntensity=1.2+Math.sin(t*.003)*.5;renderer.render(scene,camera)}animate(0);
 const {data:{session}}=await sb.auth.getSession();if(session){user=session.user;$("auth").classList.add("hidden");$("authmsg").textContent="";await sync()} 
 </script></body></html>
