@@ -284,11 +284,11 @@ iconicTower(65,-2,27,5.2,5.2,"taipei",0x79c5e8);
 // FOUR LIVING DISTRICTS: cafe street, pocket park, transit hub and retail promenade
 const lifeDistrict=new THREE.Group();scene.add(lifeDistrict);
 const warmGlass=new THREE.MeshPhysicalMaterial({color:0xffd8a0,metalness:.12,roughness:.2,transparent:true,opacity:.72,emissive:0x7a3c17,emissiveIntensity:.24});
-const stone=mat(0x8da9b4,.22,.78),wood=mat(0x755b48,.18,.72),leafMats=[mat(0x397f70,.05,.86),mat(0x5a9877,.05,.86),mat(0x789d69,.05,.86)];
+const districtStone=mat(0x8da9b4,.22,.78),wood=mat(0x755b48,.18,.72),leafMats=[mat(0x397f70,.05,.86),mat(0x5a9877,.05,.86),mat(0x789d69,.05,.86)];
 function makeTree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);lifeDistrict.add(g);mesh(g,new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),wood,0,.75*s,0);for(let j=0;j<3;j++){const crown=mesh(g,new THREE.IcosahedronGeometry(.85*s-j*.12,1),leafMats[Math.abs((j+Math.round(x)+Math.round(z))%3)],0,1.55*s+j*.32*s,0);crown.scale.set(1,.9,1);}return g;}
 function makeBench(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;lifeDistrict.add(g);box(g,0,.48,0,1.65,.13,.48,wood);box(g,0,.78,-.19,1.65,.55,.12,wood);for(let sx of [-.62,.62])box(g,sx,.22,0,.12,.48,.12,M.dark);}
 function makeShop(x,z,labelColor=0xffc879){const g=new THREE.Group();g.position.set(x,0,z);lifeDistrict.add(g);
- box(g,0,2.2,0,10,4.4,7,stone);box(g,0,4.48,0,10.5,.22,7.5,M.edge);box(g,0,1.65,3.56,8.7,2.5,.12,warmGlass);box(g,0,3.15,3.66,8.8,.22,.2,M.gold);
+ box(g,0,2.2,0,10,4.4,7,districtStone);box(g,0,4.48,0,10.5,.22,7.5,M.edge);box(g,0,1.65,3.56,8.7,2.5,.12,warmGlass);box(g,0,3.15,3.66,8.8,.22,.2,M.gold);
  box(g,0,4.0,3.85,4.8,.55,.22,M.dark);box(g,0,4.0,3.98,4.3,.07,.04,mat(labelColor,.25,.3,1.4));
  for(let sx of [-4.1,4.1])box(g,sx,1.5,3.78,.16,2.9,.18,M.gold);
  for(let i=-2;i<=2;i++)box(g,i*1.6,.12,5.2,1.2,.12,1.2,wood);
