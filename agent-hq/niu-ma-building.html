@@ -103,7 +103,7 @@ function agentStatus(a){const related=tasks.filter(t=>(t.assigned_agents||[]).so
 }
 $("classic").onclick=()=>window.open("./hq-v6.html","_blank");
 setInterval(()=>sync().catch(console.error),12000);
-const canvas=$("world"),scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1ef);scene.fog=new THREE.FogExp2(0xeaf1ef,.008);
+const canvas=$("world"),scene=new THREE.Scene();scene.background=new THREE.Color(0x050b18);scene.fog=new THREE.FogExp2(0x071426,.0045);
 const camera=new THREE.PerspectiveCamera(42,1,.1,220);camera.position.set(45,34,48);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
 const controls=new OrbitControls(camera,canvas);controls.target.set(13,5,-13);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=10;controls.maxDistance=105;controls.maxPolarAngle=Math.PI*.49;
@@ -127,6 +127,52 @@ const rail=box(fg,0,2.65,-6.66,16,.06,.08,M.edge);
 for(let side=0;side<4;side++){const ang=side*Math.PI/2;for(let k=-3;k<=3;k++){const xx=k*2.35;const fin=box(tower,xx,8.35,-7.12,.11,15.8,.18,M.edge);fin.material= M.edge;}}
 for(let f=0;f<3;f++){const fg=floorGroups[f];for(let row=0;row<3;row++){for(let col=0;col<7;col++){const x=-7.2+col*2.4,z=-6.88+row*4.55;const pane=box(fg,x,1.38,z,.045,2.18,.045,M.edge);pane.material=M.edge;}}for(let side of [-1,1]){for(let k=0;k<5;k++){const rib=box(fg,side*8.48,1.35,-5.5+k*2.7,.09,2.45,.09,M.edge);}}}
 const crownRing2=mesh(tower,new THREE.TorusGeometry(4.9,.035,8,100),M.gold,0,16.25,0);crownRing2.rotation.x=Math.PI/2;
+// NIUMA TOWER SIGNATURE ARCHITECTURE — sculpted supertall crown, exoskeleton and skybridges
+const towerStructure=new THREE.Group();tower.add(towerStructure);
+const darkMetal=mat(0x0a1a2c,.82,.22,.18),silver=mat(0x8cb6d2,.78,.2,.22),warm=mat(0xffc878,.5,.24,1.05);
+const glassBlue=new THREE.MeshPhysicalMaterial({color:0x287fa7,metalness:.72,roughness:.16,transparent:true,opacity:.34,transmission:.22,thickness:.8,emissive:0x06334c,emissiveIntensity:.7});
+function tier(y,h,w,d,topW,topD){
+ const g=new THREE.Group();g.position.y=y;towerStructure.add(g);
+ const geo=new THREE.BufferGeometry();
+ const v=[-w/2,0,-d/2,w/2,0,-d/2,w/2,0,d/2,-w/2,0,d/2,-topW/2,h,-topD/2,topW/2,h,-topD/2,topW/2,h,topD/2,-topW/2,h,topD/2];
+ const ix=[0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7,4,5,6,4,6,7,0,3,2,0,2,1];
+ geo.setAttribute("position",new THREE.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.computeVertexNormals();
+ const shell=new THREE.Mesh(geo,glassBlue);shell.castShadow=true;shell.receiveShadow=true;g.add(shell);
+ const edgePts=[[-w/2,-d/2,-topW/2,-topD/2],[w/2,-d/2,topW/2,-topD/2],[w/2,d/2,topW/2,topD/2],[-w/2,d/2,-topW/2,topD/2]];
+ edgePts.forEach(a=>{const beam=mesh(g,new THREE.CylinderGeometry(.13,.2,h,8),silver,(a[0]+a[2])/2,h/2,(a[1]+a[3])/2);beam.rotation.z=Math.atan2(a[2]-a[0],h);beam.rotation.x=Math.atan2(a[3]-a[1],h);});
+ const belt=mesh(g,new THREE.BoxGeometry((w+topW)/2,.16,(d+topD)/2),M.edge,0,h*.53,0);belt.material=belt.material.clone();belt.material.emissiveIntensity=1.8;
+ return g;
+}
+tier(14.1,5.8,13.8,12.2,10.8,9.8);
+tier(19.9,6.2,10.8,9.8,7.6,7.2);
+tier(26.1,5.6,7.6,7.2,5.1,4.8);
+tier(31.7,4.2,5.1,4.8,3.2,3.0);
+const crownBase=box(towerStructure,0,36.1,0,3.5,.55,3.3,darkMetal);
+const crownBeacon=mesh(towerStructure,new THREE.CylinderGeometry(.08,.32,4.8,8),M.edge,0,38.7,0);
+const beaconTip=mesh(towerStructure,new THREE.SphereGeometry(.38,16,12),M.gold,0,41.2,0);
+const crownHalo=mesh(towerStructure,new THREE.TorusGeometry(2.8,.055,8,96),M.gold,0,36.8,0);crownHalo.rotation.x=Math.PI/2;
+// Illuminated podium: layered public arrival decks around the office floors
+for(let level=0;level<3;level++){
+ const y=.55+level*.62,scale=1+level*.075;
+ const deck=box(tower,0,y,0,21.5*scale,.18,18.5*scale,level===1?darkMetal:M.base);
+ const rim=box(tower,0,y+.11,0,22*scale,.055,19*scale,level===2?M.gold:M.edge);
+ rim.material=rim.material.clone();rim.material.emissiveIntensity=level===2?1.5:1.1;
+}
+for(let side=0;side<4;side++){
+ const a=side*Math.PI/2,bridge=new THREE.Group();tower.add(bridge);
+ const r=12.5,dx=Math.sin(a)*r,dz=Math.cos(a)*r;
+ const deck=box(bridge,dx,17.2,dz,side%2===0?10:2.1,.34,side%2===0?2.1:10,darkMetal);
+ const rail=box(bridge,dx,17.48,dz,side%2===0?10:2.1,.07,side%2===0?.08:.08,M.edge);
+ const light=box(bridge,dx,17.02,dz,side%2===0?9.6:.08,.045,side%2===0?.08:9.6,M.gold);
+ bridge.rotation.y=a;
+}
+// Repeating vertical facade blades give the lower tower a distinct engineered silhouette
+for(let side=0;side<4;side++){const a=side*Math.PI/2;for(let k=-3;k<=3;k++){
+ const blade=new THREE.Group();blade.position.set(Math.sin(a)*8.95,0,Math.cos(a)*7.55);blade.rotation.y=a;tower.add(blade);
+ const x=k*2.45;const rib=box(blade,x,7.5,0,.17,14.5,.28,silver);
+ const strip=box(blade,x,7.5,.17,.055,14.1,.035,M.edge);
+}}
+
 const hologram=new THREE.Group();scene.add(hologram);for(let j=0;j<3;j++){const rr=mesh(hologram,new THREE.TorusGeometry(3.5+j*1.15,.018,6,100),j===1?M.gold:M.edge,0,12+j*1.1,0);rr.rotation.x=Math.PI/2;rr.rotation.y=j*.35;}
 const city=new THREE.Group();scene.add(city);for(let i=0;i<72;i++){const ang=i/72*Math.PI*2,r=24+(i%5)*5,h=3+(i*17%13);const w=1.5+(i%3)*.65,d=1.5+(i%4)*.45;const b=box(city,Math.cos(ang)*r,h/2-.45,Math.sin(ang)*r,w,h,d, i%4===0?M.wall:M.dark);b.material=b.material.clone();b.material.emissive=new THREE.Color(i%3===0?0x073b59:0x101b39);b.material.emissiveIntensity=.25;for(let yy=1;yy<h-1;yy+=1.5){for(let xx=-w/2+.35;xx<w/2;xx+=.55){const win=box(city,Math.cos(ang)*r+xx,h/2-.45-h/2+yy,Math.sin(ang)*r+d/2+.012,.12,.35,.035,(i+yy+xx)%4===0?M.gold:M.edge);win.material=win.material.clone();win.material.emissiveIntensity=.65;}}}
 
