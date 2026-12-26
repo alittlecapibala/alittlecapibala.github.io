@@ -216,6 +216,17 @@ for(let side=0;side<4;side++){
  // Slim bronze mullions articulate the transparent public lobby
  for(let x=-8.5;x<=8.5;x+=2.8)box(g,x,1.95,-8.22,.055,1.35,.07,champagne);
 }
+// Signature arrival sequence: floating canopy, slim columns, broad stone steps and inset lighting.
+const arrival=new THREE.Group();tower.add(arrival);
+box(arrival,0,2.72,-10.35,10.8,.22,4.1,shadowGlass);
+box(arrival,0,2.86,-10.35,11.1,.075,4.35,champagne);
+for(const x of [-5.05,-2.55,2.55,5.05]){box(arrival,x,1.82,-11.95,.12,1.82,.12,titanium);box(arrival,x,2.76,-11.95,.28,.09,.28,champagne);}
+box(arrival,0,1.02,-10.25,8.8,.12,2.2,stone);
+box(arrival,0,.77,-11.7,10.2,.18,1.15,champagne);
+box(arrival,0,.57,-12.55,11.6,.16,.8,stone);
+const entryLight=mat(0xf1d7a8,.18,.25,1.1);
+for(const x of [-4.35,-2.2,0,2.2,4.35])box(arrival,x,2.58,-10.35,.42,.025,.08,entryLight);
+for(const x of [-7.1,7.1]){box(arrival,x,.86,-10.2,1.35,.42,2.4,stone);for(const z of [-10.85,-9.65]){mesh(arrival,new THREE.CylinderGeometry(.075,.11,.78,8),champagne,x,1.42,z);mesh(arrival,new THREE.IcosahedronGeometry(.58,1),M.white,x,2.02,z);}}
 const crownCap=box(architectural,0,34.05,0,7.25,.28,6.35,stone);
 const crownInset=box(architectural,0,34.22,0,5.9,.045,5.0,champagne);
 const roofGarden=new THREE.Group();roofGarden.position.y=34.3;architectural.add(roofGarden);
