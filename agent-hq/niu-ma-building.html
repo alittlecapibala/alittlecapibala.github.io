@@ -185,6 +185,24 @@ for(let i=0;i<88;i++){
 const traffic=new THREE.Group();scene.add(traffic);const carData=[];
 for(let i=0;i<10;i++){const car=new THREE.Group();box(car,0,.42,0,1.5,.48,.78,i%3===0?M.gold:M.edge);box(car,0,.75,-.02,.82,.3,.62,M.glass);const lamps=mat(0xe7fbff,.1,.2,1.4);box(car,-.58,.43,.405,.18,.12,.04,lamps);box(car,.58,.43,.405,.18,.12,.04,lamps);traffic.add(car);carData.push({car,phase:i/10*Math.PI*2,speed:.00022+(i%3)*.00005});}
 
+
+// NEON PLAZA UPGRADE: luminous civic plaza, animated energy rings and skyline beacons
+const plazaFx=new THREE.Group();plazaFx.position.set(13,-.34,-13);scene.add(plazaFx);
+const plazaMat=new THREE.MeshBasicMaterial({color:0x38dfff,transparent:true,opacity:.62});
+const plazaGold=new THREE.MeshBasicMaterial({color:0xffcf83,transparent:true,opacity:.72});
+const plazaRings=[];
+for(let i=0;i<4;i++){const ring=mesh(plazaFx,new THREE.TorusGeometry(15.5+i*1.15,.035,6,160),i%2?plazaGold:plazaMat,0,.02+i*.012,0);ring.rotation.x=Math.PI/2;plazaRings.push(ring);}
+const plazaNodes=[];
+for(let i=0;i<16;i++){const a=i/16*Math.PI*2,r=20.5;const node=new THREE.Group();node.position.set(Math.cos(a)*r,0,Math.sin(a)*r);plazaFx.add(node);
+ const stem=mesh(node,new THREE.CylinderGeometry(.055,.12,2.7,8),M.edge,0,1.35,0);
+ const orb=mesh(node,new THREE.SphereGeometry(.22,12,10),i%4===0?M.gold:M.edge,0,2.82,0);
+ const halo=mesh(node,new THREE.TorusGeometry(.38,.035,6,28),i%4===0?M.gold:M.edge,0,2.82,0);halo.rotation.x=Math.PI/2;
+ plazaNodes.push({orb,halo,phase:i*.7});
+}
+const fountain=new THREE.Group();fountain.position.set(13,-.28,-13);scene.add(fountain);
+for(let i=0;i<3;i++){const rr=mesh(fountain,new THREE.TorusGeometry(2.2+i*1.1,.045,6,90),i===1?M.gold:M.edge,0,.05+i*.025,0);rr.rotation.x=Math.PI/2;}
+const fountainCore=mesh(fountain,new THREE.CylinderGeometry(.16,.42,3.2,12,1,true),M.edge,0,1.5,0);fountainCore.material.transparent=true;fountainCore.material.opacity=.42;
+
 const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<1800;i++){const u=Math.random()*2-1,phi=Math.random()*Math.PI*2,rad=75+Math.random()*35;starPos.push(rad*Math.sqrt(1-u*u)*Math.cos(phi),rad*u,rad*Math.sqrt(1-u*u)*Math.sin(phi));}starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9bdcff,size:.16,transparent:true,opacity:.8}));scene.add(stars);
 const dustGeo=new THREE.BufferGeometry(),dustPos=[];for(let i=0;i<420;i++)dustPos.push((Math.random()-.5)*48,Math.random()*24,(Math.random()-.5)*48);dustGeo.setAttribute("position",new THREE.Float32BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x57dcff,size:.055,transparent:true,opacity:.6}));scene.add(dust);
 const beaconMat=new THREE.MeshBasicMaterial({color:0x27dfff,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<4;i++){const beam=mesh(scene,new THREE.CylinderGeometry(.12,1.8,25,24,1,true),beaconMat,Math.cos(i*Math.PI/2)*10,12,Math.sin(i*Math.PI/2)*8);beam.material=beaconMat;}
@@ -205,6 +223,6 @@ $("explode").onclick=()=>{exploded=!exploded;floorGroups.forEach((g,i)=>{g.posit
 $("orbit").onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRotateSpeed=.45;$("orbit").classList.toggle("active",controls.autoRotate);toast(controls.autoRotate?"自动巡航已开启":"自由视角已开启")};
 $("lights").onclick=()=>{night=!night;scene.background.set(night?0x07101e:0x182e49);scene.fog.color.set(night?0x07101e:0x182e49);key.intensity=night?3.2:4.8;cyanLight.intensity=night?35:15;violetLight.intensity=night?28:12;toast(night?"夜景灯光模式":"日间照明模式")};
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(canvas);resize();
-function animate(t){requestAnimationFrame(animate);controls.update();npcData.forEach(n=>{if(!n.idle){n.a+=n.speed*16;n.g.position.set(n.cx+Math.cos(n.a)*n.r,0,n.cz+Math.sin(n.a)*n.r);n.g.rotation.y=-n.a+Math.PI/2;}else{n.g.rotation.y=Math.sin(t*.0008+n.phase)*.65;n.g.position.y=.025+Math.abs(Math.sin(t*.002+n.phase))*.035;}n.g.children[0].rotation.x=n.idle?0:Math.sin(t*.004+n.phase)*.08;});carData.forEach(c=>{const a=t*c.speed+c.phase;c.car.position.set(Math.cos(a)*42,0,Math.sin(a)*42);c.car.rotation.y=-a+Math.PI/2;});avatarGroup.children.forEach((g,i)=>{const bob=Math.sin(t*.0018+g.userData.bobOffset)*.045;g.position.y=2.8+(i%3)*4.3+bob;g.rotation.y=Math.sin(t*.0008+i)*.08;if(g.userData.arms){g.userData.arms[0].rotation.z=-.18+Math.sin(t*.002+i)*.12;g.userData.arms[1].rotation.z=.18-Math.sin(t*.002+i)*.12;}if(g.userData.ring)g.userData.ring.rotation.z=t*.0007+i;});halo.rotation.z=t*.00035;crownRing2.rotation.z=-t*.00022;hologram.rotation.y=t*.00012;stars.rotation.y=t*.000008;dust.rotation.y=-t*.000025;signGlow.material.emissiveIntensity=1.2+Math.sin(t*.003)*.5;renderer.render(scene,camera)}animate(0);
+function animate(t){requestAnimationFrame(animate);controls.update();npcData.forEach(n=>{if(!n.idle){n.a+=n.speed*16;n.g.position.set(n.cx+Math.cos(n.a)*n.r,0,n.cz+Math.sin(n.a)*n.r);n.g.rotation.y=-n.a+Math.PI/2;}else{n.g.rotation.y=Math.sin(t*.0008+n.phase)*.65;n.g.position.y=.025+Math.abs(Math.sin(t*.002+n.phase))*.035;}n.g.children[0].rotation.x=n.idle?0:Math.sin(t*.004+n.phase)*.08;});carData.forEach(c=>{const a=t*c.speed+c.phase;c.car.position.set(Math.cos(a)*42,0,Math.sin(a)*42);c.car.rotation.y=-a+Math.PI/2;});avatarGroup.children.forEach((g,i)=>{const bob=Math.sin(t*.0018+g.userData.bobOffset)*.045;g.position.y=2.8+(i%3)*4.3+bob;g.rotation.y=Math.sin(t*.0008+i)*.08;if(g.userData.arms){g.userData.arms[0].rotation.z=-.18+Math.sin(t*.002+i)*.12;g.userData.arms[1].rotation.z=.18-Math.sin(t*.002+i)*.12;}if(g.userData.ring)g.userData.ring.rotation.z=t*.0007+i;});halo.rotation.z=t*.00035;plazaRings.forEach((r,i)=>{r.rotation.z=(i%2?1:-1)*t*(.00008+i*.000012);});plazaNodes.forEach(n=>{n.orb.material.emissiveIntensity=.8+Math.sin(t*.002+n.phase)*.55;n.halo.rotation.z=t*.0008+n.phase;});fountain.rotation.y=t*.00022;fountainCore.scale.y=.85+Math.sin(t*.003)*.12;crownRing2.rotation.z=-t*.00022;hologram.rotation.y=t*.00012;stars.rotation.y=t*.000008;dust.rotation.y=-t*.000025;signGlow.material.emissiveIntensity=1.2+Math.sin(t*.003)*.5;renderer.render(scene,camera)}animate(0);
 const {data:{session}}=await sb.auth.getSession();if(session){user=session.user;$("auth").classList.add("hidden");$("authmsg").textContent="";await sync()} 
 </script></body></html>
