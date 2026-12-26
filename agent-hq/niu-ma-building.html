@@ -67,6 +67,31 @@ button.primary{color:white;background:linear-gradient(110deg,#438fa6,#718bc9);bo
 <div class="bottombar"><button class="toolbtn active" id="orbit">◉ 自由视角</button><button class="toolbtn" id="explode">◇ 大厦剖面</button><button class="toolbtn" id="lights">✧ 灯光模式</button><button class="toolbtn" id="classic">▤ 完整控制台</button></div>
 <div class="floors"><button class="floorbtn active" data-floor="0">总览</button><button class="floorbtn" data-floor="1">01 指挥层</button><button class="floorbtn" data-floor="2">02 研发层</button><button class="floorbtn" data-floor="3">03 创意层</button></div>
 <div id="detail" class="detail hidden"></div><div id="dispatchbox" class="dispatchbox hidden"><h3>DISPATCH MISSION / 派发任务</h3><div class="sectionlabel">任务目标 / PROMPT</div><textarea id="missionPrompt" placeholder="告诉 AI 员工要完成什么…"></textarea><div class="sectionlabel">执行员工</div><select id="missionAgent"></select><label style="display:flex;gap:8px;align-items:center;font-size:11px;color:#ffcf8a;margin:8px 0"><input id="missionPaidApproval" type="checkbox" style="width:auto"> 本次任务批准调用已标记为付费的模型</label><p style="font-size:10px;color:#8da4c5;line-height:1.5">默认不允许付费。未知费用或未核实免费额度的模型仍会被后台拦截。模型费用类型请在经典控制台设置。</p><div class="dispatchactions"><button id="cancelMission">取消</button><button class="primary" id="submitMission">加入云端任务队列</button></div><p style="font-size:10px;color:#8da4c5;line-height:1.6">任务将进入现有 Supabase 后台队列。员工模型通道和 API Key 需提前在经典控制台配置。</p></div><div id="toast" class="toast"></div></div>
+<script>
+/* Login fallback: authenticate even when the Three.js/Supabase ES modules fail to load. */
+(()=>{
+ const btn=document.getElementById("login"),msg=document.getElementById("authmsg");
+ if(!btn||!msg)return;
+ btn.addEventListener("click",async e=>{
+  e.preventDefault();e.stopImmediatePropagation();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||!password){msg.textContent="请填写邮箱和密码。";return;}
+  btn.disabled=true;msg.textContent="正在连接账号服务…";
+  try{
+   const response=await fetch("https://gwvumzgcdnfeaygbuasv.supabase.co/auth/v1/token?grant_type=password",{
+    method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_dF_5upV-oKSEGqBc7oPyOw_w9-_Ps6B"},
+    body:JSON.stringify({email,password})
+   });
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.msg||data.message||data.error_description||"登录失败，请检查邮箱和密码。");
+   localStorage.setItem("sb-gwvumzgcdnfeaygbuasv-auth-token",JSON.stringify(data));
+   msg.textContent="登录成功，正在进入大厦…";
+   location.reload();
+  }catch(err){msg.textContent=err.message||"网络连接失败，请稍后重试。";btn.disabled=false;}
+ },true);
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/+esm";
