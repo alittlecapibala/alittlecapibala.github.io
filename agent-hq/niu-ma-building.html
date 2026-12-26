@@ -67,6 +67,37 @@ for(let f=0;f<3;f++){const fg=floorGroups[f];for(let row=0;row<3;row++){for(let 
 const crownRing2=mesh(tower,new THREE.TorusGeometry(4.9,.035,8,100),M.gold,0,16.25,0);crownRing2.rotation.x=Math.PI/2;
 const hologram=new THREE.Group();scene.add(hologram);for(let j=0;j<3;j++){const rr=mesh(hologram,new THREE.TorusGeometry(3.5+j*1.15,.018,6,100),j===1?M.gold:M.edge,0,12+j*1.1,0);rr.rotation.x=Math.PI/2;rr.rotation.y=j*.35;}
 const city=new THREE.Group();scene.add(city);for(let i=0;i<72;i++){const ang=i/72*Math.PI*2,r=24+(i%5)*5,h=3+(i*17%13);const w=1.5+(i%3)*.65,d=1.5+(i%4)*.45;const b=box(city,Math.cos(ang)*r,h/2-.45,Math.sin(ang)*r,w,h,d, i%4===0?M.wall:M.dark);b.material=b.material.clone();b.material.emissive=new THREE.Color(i%3===0?0x073b59:0x101b39);b.material.emissiveIntensity=.25;for(let yy=1;yy<h-1;yy+=1.5){for(let xx=-w/2+.35;xx<w/2;xx+=.55){const win=box(city,Math.cos(ang)*r+xx,h/2-.45-h/2+yy,Math.sin(ang)*r+d/2+.012,.12,.35,.035,(i+yy+xx)%4===0?M.gold:M.edge);win.material=win.material.clone();win.material.emissiveIntensity=.65;}}}
+
+// LUJIAZUI-INSPIRED METROPOLITAN DISTRICT: layered skyline, riverfront, roads and signature towers
+const district=new THREE.Group();scene.add(district);
+const roadMat=mat(0x101e31,.18,.78),roadGlow=mat(0x1c6684,.55,.28,1.1),windowWarm=mat(0xffc879,.2,.35,1.5);
+for(let k=-3;k<=3;k++){box(district,k*13,-.57,0,.34,.035,118,roadGlow);box(district,0-.0,-.56,k*13,118,.035,.34,roadGlow);}
+for(let k=-2;k<=2;k++){box(district,k*13,-.62,0,5,.035,118,roadMat);box(district,0,-.62,k*13,118,.035,5,roadMat);}
+const river=mesh(district,new THREE.PlaneGeometry(118,20),mat(0x06324c,.35,.24,.55),0,-.61,-51);river.rotation.x=-Math.PI/2;
+for(let i=0;i<45;i++){const x=-55+i*2.5;const line=box(district,x,-.585,-51,.055,.018,17,M.edge);line.material.transparent=true;line.material.opacity=.24;}
+function districtTower(x,z,h,w,d,kind=0){
+ const g=new THREE.Group();g.position.set(x,0,z);district.add(g);
+ const body=mesh(g,new THREE.BoxGeometry(w,h,d),kind===2?M.glass:M.wall,0,h/2,0);
+ body.material=body.material.clone();body.material.emissive=new THREE.Color(0x09253c);body.material.emissiveIntensity=.36;
+ for(let yy=1.1;yy<h-1;yy+=1.35){for(let xx=-w/2+.42;xx<w/2-.2;xx+=.72){const win=box(g,xx,yy,d/2+.025,.23,.48,.035,((Math.floor(xx*10)+Math.floor(yy*10))%5===0)?windowWarm:M.edge);win.material=win.material.clone();win.material.emissiveIntensity=.55;}}
+ for(let yy=1.1;yy<h-1;yy+=1.35){for(let xx=-w/2+.42;xx<w/2-.2;xx+=.72){const win=box(g,xx,yy,-d/2-.025,.23,.48,.035,M.edge);win.material=win.material.clone();win.material.emissiveIntensity=.4;}}
+ if(kind===1){const top=mesh(g,new THREE.ConeGeometry(w*.52,h*.24,4),M.edge,0,h+h*.1,0);top.rotation.y=Math.PI/4;}
+ if(kind===2){const cap=box(g,0,h+.12,0,w*.72,.22,d*.72,M.gold);}
+ return g;
+}
+// Dense but varied high-rise blocks form a real district rather than isolated cubes
+for(let gx=-4;gx<=4;gx++){for(let gz=-4;gz<=4;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const x=gx*11.8+(gz%2)*2.1,z=gz*11.8+(gx%2)*1.6;if(Math.abs(x)<15&&Math.abs(z)<15)continue;const h=5+((gx*17+gz*29+120)%9)*1.75;districtTower(x,z,h,3.4+(Math.abs(gx+gz)%3)*.7,3.2+(Math.abs(gx*gz)%3)*.55,(gx+gz+12)%3);}}
+function landmarkBase(x,z){const g=new THREE.Group();g.position.set(x,0,z);district.add(g);return g;}
+// Shanghai Tower-inspired twisting supertall glass spire
+{const g=landmarkBase(-31,-18);const shaft=mesh(g,new THREE.CylinderGeometry(1.2,3.1,31,9,18,true),M.glass,0,15.5,0);shaft.material=shaft.material.clone();shaft.material.emissive=new THREE.Color(0x0a5270);shaft.material.emissiveIntensity=.65;for(let j=0;j<9;j++){const band=mesh(g,new THREE.TorusGeometry(2.9-j*.19,.045,6,48),M.edge,0,3+j*3.1,0);band.rotation.x=Math.PI/2;band.rotation.y=j*.14;}mesh(g,new THREE.ConeGeometry(1.2,8,9),M.edge,0,35,0);}
+// Shanghai World Financial Center-inspired trapezoid crown
+{const g=landmarkBase(30,-21);districtTower(0,0,28,6,4.8,0).position.set(0,0,0);const crown=mesh(g,new THREE.BoxGeometry(6.1,7,4.9),M.glass,0,31.5,0);crown.material= crown.material.clone();crown.material.emissive=new THREE.Color(0x0a4863);crown.material.emissiveIntensity=.7;const cut=mesh(g,new THREE.TorusGeometry(1.45,.16,8,48),M.edge,0,34.5,0);cut.rotation.x=Math.PI/2;}
+// Jin Mao-inspired tiered pagoda skyscraper
+{const g=landmarkBase(-30,24);districtTower(0,0,24,5.8,5.8,0);for(let j=0;j<8;j++){const y=3+j*2.65,w=5.9-j*.48;box(g,0,y,0,w,.16,w,M.edge);}mesh(g,new THREE.ConeGeometry(.48,5,8),M.gold,0,31,0);}
+// Oriental Pearl-inspired broadcast tower with illuminated spheres
+{const g=landmarkBase(31,25);const pole=mesh(g,new THREE.CylinderGeometry(.28,.5,27,16),M.edge,0,13.5,0);for(const [y,r] of [[6,2.4],[14,3.2],[23,1.8]]){const orb=mesh(g,new THREE.SphereGeometry(r,24,18),M.glass,0,y,0);orb.material=orb.material.clone();orb.material.emissive=new THREE.Color(0x087b9e);orb.material.emissiveIntensity=.9;const ring=mesh(g,new THREE.TorusGeometry(r*1.08,.075,8,64),M.gold,0,y,0);ring.rotation.x=Math.PI/2;}mesh(g,new THREE.ConeGeometry(.55,5,12),M.edge,0,30,0);}
+// Riverfront promenade and luminous waterfront piers
+for(let i=0;i<18;i++){const x=-52+i*6;box(district,x,-.48,-39,.22,.18,9,M.gold);box(district,x,-.38,-43,2.2,.08,.7,M.edge);}
 const starGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<1800;i++){const u=Math.random()*2-1,phi=Math.random()*Math.PI*2,rad=75+Math.random()*35;starPos.push(rad*Math.sqrt(1-u*u)*Math.cos(phi),rad*u,rad*Math.sqrt(1-u*u)*Math.sin(phi));}starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9bdcff,size:.16,transparent:true,opacity:.8}));scene.add(stars);
 const dustGeo=new THREE.BufferGeometry(),dustPos=[];for(let i=0;i<420;i++)dustPos.push((Math.random()-.5)*48,Math.random()*24,(Math.random()-.5)*48);dustGeo.setAttribute("position",new THREE.Float32BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x57dcff,size:.055,transparent:true,opacity:.6}));scene.add(dust);
 const beaconMat=new THREE.MeshBasicMaterial({color:0x27dfff,transparent:true,opacity:.09,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<4;i++){const beam=mesh(scene,new THREE.CylinderGeometry(.12,1.8,25,24,1,true),beaconMat,Math.cos(i*Math.PI/2)*10,12,Math.sin(i*Math.PI/2)*8);beam.material=beaconMat;}
