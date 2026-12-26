@@ -109,7 +109,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});rend
 const controls=new OrbitControls(camera,canvas);controls.target.set(13,12,-13);controls.enableDamping=true;controls.dampingFactor=.055;controls.minDistance=10;controls.maxDistance=105;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xd7e0e4,0x26313b,1.55));const key=new THREE.DirectionalLight(0xffe7c7,2.6);key.position.set(18,30,16);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const cyanLight=new THREE.PointLight(0x8eb6c7,8,45);cyanLight.position.set(-10,13,5);scene.add(cyanLight);const violetLight=new THREE.PointLight(0xd5b68d,5,40);violetLight.position.set(12,8,-8);scene.add(violetLight);
 const mat=(c,metal=.35,rough=.38,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough,emissive:c,emissiveIntensity:em});
-const M={base:mat(0x14263c,.7,.3),dark:mat(0x081525,.6,.3),wall:mat(0x1c3855,.55,.28),edge:mat(0x43dfff,.55,.22,.9),gold:mat(0xffc66d,.5,.25,.7),glass:new THREE.MeshPhysicalMaterial({color:0x3f9dca,metalness:.35,roughness:.12,transparent:true,opacity:.19,transmission:.35,thickness:.4}),floor:mat(0x263d58,.45,.4),desk:mat(0x526d8b,.45,.32),white:mat(0xb7dfff,.25,.35,.25)};
+const M={base:mat(0x14263c,.7,.3),dark:mat(0x081525,.6,.3),wall:mat(0x1c3855,.55,.28),edge:mat(0x7899a8,.62,.28,.22),gold:mat(0xc7a77b,.58,.3,.28),glass:new THREE.MeshPhysicalMaterial({color:0x3f9dca,metalness:.35,roughness:.12,transparent:true,opacity:.19,transmission:.35,thickness:.4}),floor:mat(0x263d58,.45,.4),desk:mat(0x526d8b,.45,.32),white:mat(0xb7dfff,.25,.35,.25)};
 function mesh(parent,g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function box(p,x,y,z,w,h,d,m){return mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z)}
 const ground=mesh(scene,new THREE.PlaneGeometry(180,180),mat(0x071321,.15,.8),0,-.7,0);ground.rotation.x=-Math.PI/2;
@@ -174,11 +174,11 @@ const city=new THREE.Group();scene.add(city);for(let i=0;i<72;i++){const ang=i/7
 
 // LUJIAZUI-INSPIRED METROPOLITAN DISTRICT: layered skyline, riverfront, roads and signature towers
 const district=new THREE.Group();scene.add(district);
-const roadMat=mat(0x101e31,.18,.78),roadGlow=mat(0x1c6684,.55,.28,1.1),windowWarm=mat(0xffc879,.2,.35,1.5);
+const roadMat=mat(0x17232d,.18,.82),roadGlow=mat(0x536d79,.45,.42,.18),windowWarm=mat(0xd5b98d,.2,.42,.55);
 for(let k=-3;k<=3;k++){box(district,k*13,-.57,0,.34,.035,118,roadGlow);box(district,0-.0,-.56,k*13,118,.035,.34,roadGlow);}
 for(let k=-2;k<=2;k++){box(district,k*13,-.62,0,5,.035,118,roadMat);box(district,0,-.62,k*13,118,.035,5,roadMat);}
 const river=mesh(district,new THREE.PlaneGeometry(118,20),mat(0x06324c,.35,.24,.55),0,-.61,-51);river.rotation.x=-Math.PI/2;
-for(let i=0;i<45;i++){const x=-55+i*2.5;const line=box(district,x,-.585,-51,.055,.018,17,M.edge);line.material.transparent=true;line.material.opacity=.24;}
+for(let i=0;i<45;i++){const x=-55+i*2.5;const line=box(district,x,-.585,-51,.055,.018,17,M.edge);line.material.transparent=true;line.material.opacity=.1;}
 function districtTower(x,z,h,w,d,kind=0){
  const g=new THREE.Group();g.position.set(x,0,z);district.add(g);
  const body=mesh(g,new THREE.BoxGeometry(w,h,d),kind===2?M.glass:M.wall,0,h/2,0);
