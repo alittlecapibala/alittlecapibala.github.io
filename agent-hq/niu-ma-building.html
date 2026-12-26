@@ -93,11 +93,25 @@ button.primary{color:white;background:linear-gradient(110deg,#438fa6,#718bc9);bo
  },true);
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script>
+/* Restore the login overlay from the same Supabase session key before module startup. */
+(()=>{
+ try{
+  const key="sb-gwvumzgcdnfeaygbuasv-auth-token";
+  const raw=localStorage.getItem(key);
+  if(!raw)return;
+  const session=JSON.parse(raw);
+  const valid=!!(session&&session.access_token&&session.refresh_token&&session.user&&(!session.expires_at||session.expires_at>Date.now()/1000-60));
+  if(valid){const auth=document.getElementById("auth");if(auth)auth.classList.add("hidden");const msg=document.getElementById("authmsg");if(msg)msg.textContent="";}
+  else localStorage.removeItem(key);
+ }catch(e){console.warn("Session restore check failed",e)}
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://esm.sh/three@0.160.0"}}</script>
 <script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1/+esm";
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.90.1";
 import * as THREE from "three";
-import {OrbitControls} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+import {OrbitControls} from "https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js";
 const sb=createClient("https://gwvumzgcdnfeaygbuasv.supabase.co","sb_publishable_dF_5upV-oKSEGqBc7oPyOw_w9-_Ps6B");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user=null,agents=[],tasks=[],selected=null,exploded=false,night=true;
